@@ -33,21 +33,29 @@
 
 ## 再次出现时
 
-1. 先记录进程 PID、可执行文件路径、命令行、父进程和时间，再处理进程；不要只结束 XMRig 子进程，因为启动器可能再次拉起它。
-2. 在管理员 PowerShell 中查看指定进程（将 `12345` 换成实际 PID）：
+1. 打开管理员 PowerShell。若当前已经在普通 PowerShell 中，运行：
+
+   ```powershell
+   Start-Process powershell.exe -Verb RunAs
+   ```
+
+   在 Windows 用户账户控制（UAC）提示中选择“是”；在新打开的管理员 PowerShell 窗口中继续下面的命令。也可以从开始菜单搜索“Windows PowerShell”，右键选择“以管理员身份运行”。
+
+2. 先记录进程 PID、可执行文件路径、命令行、父进程和时间，再处理进程；不要只结束 XMRig 子进程，因为启动器可能再次拉起它。
+3. 在管理员 PowerShell 中查看指定进程（将 `12345` 换成实际 PID）：
 
    ```powershell
    Get-CimInstance Win32_Process -Filter "ProcessId=12345" |
      Format-List ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine,CreationDate
    ```
 
-3. 如果确认 Python 是启动器，先记录其信息，再结束它及其子进程：
+4. 如果确认 Python 是启动器，先记录其信息，再结束它及其子进程：
 
    ```powershell
    taskkill /F /T /PID 12345
    ```
 
-4. 查看最近的任务计划程序事件，查找启动来源；只停用证据指向的可疑任务：
+5. 查看最近的任务计划程序事件，查找启动来源；只停用证据指向的可疑任务：
 
    ```powershell
    Get-WinEvent -FilterHashtable @{
@@ -65,7 +73,7 @@
    wevtutil sl Microsoft-Windows-TaskScheduler/Operational /e:true
    ```
 
-5. 运行 Defender 完整扫描；若复发或再次发现信息窃取木马，按 Windows 安全中心提示运行 Defender 脱机扫描。扫描前保存工作；脱机扫描会重启电脑。
+6. 运行 Defender 完整扫描；若复发或再次发现信息窃取木马，按 Windows 安全中心提示运行 Defender 脱机扫描。扫描前保存工作；脱机扫描会重启电脑。
 
 ## 后续安全事项
 
